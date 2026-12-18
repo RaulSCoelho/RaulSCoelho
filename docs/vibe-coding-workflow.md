@@ -28,7 +28,7 @@ Valem em todos os caminhos. Exceção somente com aprovação explícita e regis
 
 ## 3. Entrada e roteamento
 
-Antes de agir, leia instruções locais, estado da tarefa, padrões aplicáveis e contexto relevante. Classifique pelo risco e grau de definição, não pelo tamanho do diff.
+Antes de agir, leia instruções locais, estado da tarefa, padrões aplicáveis e contexto relevante. Verifique primeiro os bloqueios de fase do projeto (ex.: produto antes da infraestrutura), definidos nas instruções locais: sob um bloqueio, o pedido segue só até onde ele permite. Classifique pelo risco e grau de definição, não pelo tamanho do diff.
 
 | Pedido | Caminho |
 |---|---|
@@ -111,7 +111,7 @@ Inclua os documentos de padrões (`*-standards.md`) afetados pelo diff:
 
 Não transforme a revisão em auditoria integral de problemas preexistentes fora do escopo. Relate riscos descobertos separadamente e bloqueie a conclusão quando a alteração introduzir violações materiais ou não atender aos critérios.
 
-- Com Claude Code e Codex disponíveis, prefira agentes diferentes. No Claude Code, use o plugin oficial [codex@openai-codex](https://github.com/openai/codex-plugin-cc), conferindo a sintaxe da versão: `/codex:review --wait --base <ref>` ou `/codex:adversarial-review --wait --base <ref> <foco>` para decisões complexas, segurança, autorização ou dados. Escolha escopo compatível e confirme a cobertura de arquivos não commitados; complemente o pacote de revisão se necessário. No Codex, use mecanismo suportado para chamar outro revisor, sem presumir integração simétrica.
+- Com Claude Code e Codex disponíveis, um agente diferente é preferível quando houver autorização registrada do responsável para enviar o código ao provedor (invariante 7) e o plugin estiver admitido em Supply Chain Security; sem isso, use o subagente abaixo. No Claude Code, use o plugin oficial [codex@openai-codex](https://github.com/openai/codex-plugin-cc), conferindo a sintaxe da versão: `/codex:review --wait --base <ref>` ou `/codex:adversarial-review --wait --base <ref> <foco>` para decisões complexas, segurança, autorização ou dados. Escolha escopo compatível e confirme a cobertura de arquivos não commitados; complemente o pacote de revisão se necessário. No Codex, use mecanismo suportado para chamar outro revisor, sem presumir integração simétrica.
 - Sem segundo agente, use subagente de contexto limpo e somente leitura. Se nem isso for possível, registre revisão independente indisponível.
 
 Use `superpowers:receiving-code-review`: confirme cada achado no código, corrija os reais com regressão, registre rejeições fundamentadas e peça revalidação. Limite a duas rodadas de correção e revisão de qualidade; pendências vão ao dono com impacto e recomendação. Achados bloqueantes ou critérios não atendidos impedem a conclusão.
@@ -128,9 +128,9 @@ Aplique `superpowers:verification-before-completion`: execute os checks finais n
 
 ## 10. Fechamento após aprovação final
 
-A aprovação explícita do resultado (ex.: “aprovo”, “pode salvar”, “ok, pode seguir”, quando claramente referida ao resultado apresentado) autoriza o fechamento abaixo sem nova pergunta, no repositório e remoto previamente identificados. Aprovação de planejamento não autoriza fechamento.
+A aprovação explícita do resultado (ex.: “aprovo”, “pode salvar”, “ok, pode seguir”, quando claramente referida ao resultado apresentado) autoriza o commit e a marcação da tarefa, no repositório previamente identificado. Push, PR e integração na principal (inclusive local) seguem a política de publicação do projeto; sem política registrada, cada ação exige pedido explícito ([convenção de autorização](README.md#convenções-comuns)), e aprovar o resultado não basta. Num pedido condicionado (“se estiver ok, abre o PR”), quem julga o “ok” é o responsável. Aprovação de planejamento não autoriza fechamento.
 
-1. Confirme que o diff aprovado não mudou materialmente. Marque a tarefa como aprovada, com data. Rode verificações finais se necessário; faça commit em inglês com Conventional Commits. Faça push da branch e abra PR para a principal com resumo, critérios, evidências e limitações, sem anexar relatório privado.
+1. Confirme que o diff aprovado não mudou materialmente. Marque a tarefa como aprovada, com data. Rode verificações finais se necessário; faça commit em inglês com Conventional Commits. Com a autorização correspondente, faça push da branch e abra PR para a principal com resumo, critérios, evidências e limitações, sem anexar relatório privado.
 2. Aguarde os checks obrigatórios. Se falharem, investigue e corrija dentro do escopo; repita verificações e revisões afetadas. Se a correção mudar materialmente o resultado aprovado, retorne ao dono.
 3. Prefira `gh pr merge <n> --rebase --delete-branch` quando GitHub e políticas permitirem. Em conflito, faça rebase sobre a principal, revalide a integração e tente novamente. Se o método não for suportado, siga alternativa previamente aceita pela política do repositório; se não houver, relate o impedimento.
 4. Retorne à principal, atualize sem perder alterações alheias e confira o commit integrado e a remoção da branch e do worktree, local e remota. Registre PR e hash integrado no plano. Se necessário, faça commit exclusivamente documental pelo caminho permitido; não burle a proteção da principal para registrar o próprio hash nem gere loop de commits tentando registrar o hash do registro.

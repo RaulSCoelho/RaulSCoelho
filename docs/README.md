@@ -50,12 +50,13 @@ Use os caminhos equivalentes já existentes no projeto. Sem equivalente, use os 
 | Instruções carregadas automaticamente | `AGENTS.md`, `CLAUDE.md` ou equivalente do cliente | Regra de roteamento por `project-workflow`, precedência e comandos principais |
 | Produto | `PRODUCT.md` | Público, finalidade, plataforma, registro visual/voz e restrições |
 | Design | `DESIGN.md` | Identidade visual, tokens, fundamentos visuais adotados e exceções |
-| Setup do projeto | `docs/setup.md` | Fontes e revisões fixadas, versões, comandos, evidências, limitações, restauração, matriz local de skills e resultados do harness |
+| Interação | `docs/design.md` | Interação, acessibilidade e processo de design; sem repetir o `DESIGN.md` |
+| Setup do projeto | `docs/setup.md` | Fontes e revisões fixadas, versões, comandos, evidências, limitações, restauração, matriz local de skills, resultados do harness, progresso e handoff do setup, procedimento de atualização e relatório final |
 | Arquitetura | `docs/architecture.md` | Padrões adotados, equivalentes, pendentes e não aplicáveis; exceções; serviços adotados; contratos |
 | Segurança | `docs/security.md` | Lista local de superfícies sensíveis, modelo de ameaças, controles, riscos residuais e exceções |
 | Privacidade | `docs/privacy.md` | Mapa de dados, finalidades, bases legais, retenção, operadores e transferências |
 | Comercial | `docs/commercial.md` | Planos, preços, condições comerciais e decisões de monetização |
-| Plano de tarefa | `docs/plans/AAAA-MM-DD-<slug>.md` | Especificação, decisões, tarefas com **Pronto quando**, notas, evidências, aprovação, PR e hash integrado |
+| Plano de tarefa | `docs/plans/AAAA-MM-DD-<slug>.md` ou o padrão do Superpowers (`docs/superpowers/plans/`, specs em `docs/superpowers/specs/`); o caminho efetivo fica no `AGENTS.md` | Especificação, decisões, tarefas com **Pronto quando**, notas, evidências, aprovação, PR e hash integrado |
 | Manifesto de ambiente | Fora dos projetos, no local definido pelo guia de ambiente | Inventário da máquina, versões, backups e admissões da cadeia de suprimentos |
 | Relatórios de auditoria | Fora do repositório, privados | Relatórios completos; o repositório recebe somente resumo sanitizado |
 | Preferência de comunicação | Contexto persistente do agente, fora do repositório | Nível técnico e preferência de comunicação do responsável |
@@ -67,7 +68,7 @@ Projetos em outros repositórios consomem estes documentos de duas formas:
 - **Referência fixada:** URL com commit SHA, por exemplo `https://raw.githubusercontent.com/RaulSCoelho/RaulSCoelho/<sha>/docs/vibe-coding-workflow.md`. Nunca use `main` em referência permanente.
 - **Cópia literal:** arquivo copiado sem alterações, com URL de origem e SHA registrados em `docs/setup.md`. Nunca edite a cópia; decisões do projeto vão para os artefatos do projeto.
 
-Skills locais contêm gatilhos, referência às seções de origem e decisões do projeto. Atualize a revisão fixada deliberadamente, conforme a seção de manutenção do [bootstrap](vibe-coding-bootstrap.md#9-manutenção-e-fontes-canônicas), e teste o harness novamente.
+Skills locais contêm gatilhos, referência às seções de origem e apontadores para as decisões do projeto, registradas nos documentos donos. Atualize a revisão fixada deliberadamente, conforme a seção de manutenção do [bootstrap](vibe-coding-bootstrap.md#9-manutenção-e-fontes-canônicas), e teste o harness novamente quando as regras de que ele depende mudarem.
 
 ## Este repositório
 
