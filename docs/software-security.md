@@ -4,7 +4,7 @@ Use este documento como política operacional de segurança durante todo o ciclo
 
 **Segurança por padrão, prevenção antes da correção, automação antes de verificações manuais e evidências antes de conclusões.** Aplique controles proporcionais ao risco real, sem burocracia, dependências ou infraestrutura desnecessárias. Não amplie permissões, custos ou escopo implicitamente.
 
-A segurança de dependências, ferramentas, instaladores, skills, plugins, MCP servers e demais extensões é regida pelo [Supply Chain Security](https://raw.githubusercontent.com/RaulSCoelho/RaulSCoelho/main/docs/supply-chain-security.md). Aplique ambos os documentos quando seus escopos se cruzarem.
+A segurança de dependências, ferramentas, instaladores, skills, plugins, MCP servers e demais extensões é regida pelo [Supply Chain Security](supply-chain-security.md). Aplique ambos os documentos quando seus escopos se cruzarem.
 
 ## 1. Quando aplicar
 
@@ -45,7 +45,7 @@ Em projetos existentes, identifique riscos preexistentes sem iniciar refatoraç�
 - Trate concorrência, replay, idempotência, transações e atomicidade em operações sensíveis.
 - Imponha limites de requisições, payloads, uploads, consultas, processamento e consumo de recursos. Não retorne coleções dinâmicas ilimitadas.
 - Em GraphQL, contabilize operações efetivas, aliases, batching e complexidade; aplique autorização por operação/resolver.
-- Em HTTP/2, confirme correções e mitigação de Rapid Reset no componente que termina o protocolo.
+- Em HTTP/2, confirme correções e mitigação de Rapid Reset no componente que termina o protocolo, com evidência da configuração ou do fornecedor.
 - Em integrações e webhooks, valide autenticidade, assinatura, integridade, autorização e proteção contra replay conforme o protocolo. Trate falhas sem conceder acesso indevido.
 
 ### 3.2. Autenticação, sessões e recuperação
@@ -55,12 +55,12 @@ Prefira bibliotecas e protocolos consolidados. Não implemente criptografia ou a
 - Utilize armazenamento seguro de senhas com algoritmos apropriados, como Argon2id, conforme recomendações vigentes e capacidades da stack.
 - Defina verificação de identidade, MFA/passkeys, expiração, renovação, rotação, revogação e encerramento de sessões conforme risco. Exija reautenticação para operações críticas quando pertinente.
 - Proteja cookies, tokens, credenciais e identificadores contra exposição, fixação de sessão, roubo, enumeração e reutilização indevida.
-- Valide tamanhos e normalização de credenciais e identificadores; rejeite truncamento silencioso. Utilize chaves de cache inequívocas, completas e segregadas. Teste colisões e limites adjacentes, inclusive regressão de username com 52 caracteres quando pertinente.
+- Valide tamanhos e normalização de credenciais e identificadores; rejeite truncamento silencioso. Utilize chaves de cache inequívocas, completas e segregadas. Teste colisões e limites adjacentes, inclusive regressão de username com 52 caracteres quando pertinente (caso Okta, 2024: a chave de cache era um bcrypt de userId + username + senha, e o bcrypt ignora bytes após o 72º, então usernames longos dispensavam a senha).
 - Em OAuth/OIDC, valide emissor, subject, audience, redirect URIs, state, nonce e PKCE conforme o fluxo e protocolo aplicáveis. Nunca vincule contas cegamente por e-mail.
 - Previna pré-sequestro de contas: vincule identidades mediante prova de controle e política explícita. Ao recuperar uma conta preexistente não verificada, invalide credenciais, sessões e tokens anteriores antes de conceder acesso à identidade confirmada. Trate corridas e conflitos.
-- Tokens próprios de recuperação: CSPRNG com pelo menos 32 bytes aleatórios, armazenamento somente do hash SHA-256 do token de alta entropia ou mecanismo seguro equivalente, uso único, consumo atômico e validade padrão de 15–30 minutos conforme risco. Não registre tokens em logs; invalide tokens anteriores conforme política.
-- Aplique rate limiting por conta independentemente do IP, combinado com origem, dispositivo e risco. Agrupe IPv6 por `/64` quando adequado. Utilize verificação/incremento atômicos e comportamento seguro em falhas do armazenamento. Evite bloqueios abusivos de terceiros.
-- OTP/2FA: limite tentativas por desafio, conta e janela temporal; padrão de cinco tentativas inválidas por desafio antes da invalidação. Limite emissão e reenvio sem reset abusivo do orçamento total. Impeça replay e aplique expiração e consumo atômico. Adapte a TOTP, passkeys e provedores gerenciados conforme o protocolo.
+- Tokens próprios de recuperação: CSPRNG com pelo menos 32 bytes aleatórios, armazenamento somente do hash SHA-256 do token de alta entropia ou mecanismo seguro equivalente, uso único, consumo atômico e validade padrão de 15–30 minutos conforme risco. Não registre tokens em logs; use respostas não enumeráveis e invalide tokens anteriores conforme política.
+- Aplique rate limiting por conta independentemente do IP, combinado com origem, dispositivo e risco. Agrupe IPv6 por `/64` quando adequado. Utilize verificação/incremento atômicos, política distribuída e comportamento seguro em falhas do armazenamento. Evite bloqueios abusivos de terceiros.
+- OTP/2FA: limite tentativas por desafio, conta e janela temporal; padrão de cinco tentativas inválidas por desafio antes da invalidação. Limite emissão e reenvio sem reset abusivo do orçamento total. Impeça replay e aplique expiração e consumo atômico. Adapte a TOTP, passkeys e provedores gerenciados conforme o protocolo; não presuma que um código TOTP possa ser revogado isoladamente.
 
 Os valores numéricos são padrões ajustáveis mediante justificativa técnica, não garantias universais.
 
@@ -71,7 +71,7 @@ Os valores numéricos são padrões ajustáveis mediante justificativa técnica,
 - Garanta isolamento entre usuários, organizações e tenants em consultas, arquivos, caches, filas, buscas, eventos, logs, agregações e integrações.
 - Não confie em identificadores, roles ou tenant IDs fornecidos pelo cliente sem validação independente.
 - Aplique autorização e isolamento antes de paginação, contagem e agregação. Metadados não podem revelar recursos inacessíveis.
-- Quando utilizar RLS, teste com roles reais de menor privilégio, incluindo views, funções, joins e caminhos indiretos. Em PostgreSQL compatível, utilize `security_invoker` nas views quando necessário ou alternativa segura.
+- Quando utilizar RLS, teste com roles reais de menor privilégio, incluindo views, funções, joins e caminhos indiretos. Em PostgreSQL compatível, utilize `security_invoker` nas views quando necessário ou alternativa segura; nunca presuma que a view herda as políticas adequadas.
 - Teste escalada horizontal e vertical de privilégios, acesso entre tenants, usuários não autenticados e permissões revogadas.
 
 ### 3.4. Dados, arquivos e segredos
@@ -131,17 +131,17 @@ Teste os caminhos reais, casos negativos, limites, concorrência, expiração, r
 
 ### 6.2. Revisão de segurança proporcional
 
-Compare a alteração completa, incluindo arquivos novos, estado não commitado, dependências indiretas e código conectado, com as superfícies sensíveis e os controles aplicáveis.
+Compare a alteração completa, incluindo arquivos novos, estado não commitado, dependências indiretas e código conectado, com as superfícies sensíveis e os controles aplicáveis. Se não houver impacto sensível, registre a justificativa.
 
 Se houver impacto sensível, execute revisão dedicada, independente e somente leitura:
 
 - Utilize [Cloudflare security-audit](https://github.com/cloudflare/security-audit-skill) em modo focado/guidance e `differential-review` quando compatível.
 - Utilize o bloco **Prompt** de [13-security-review.md](https://raw.githubusercontent.com/soumatheusgomes/vibe-coding-toolkit/main/docs/prompts/13-security-review.md) em modo diff e os critérios de evidência de [16-security-audit.md](https://raw.githubusercontent.com/soumatheusgomes/vibe-coding-toolkit/main/docs/prompts/16-security-audit.md).
-- Para mudanças de alto impacto ou auditoria sistêmica explicitamente autorizada, utilize o bloco 16 em modo `AUDIT`, com escopo definido, quatro artefatos privados e testes ativos desabilitados. Não execute auditorias integrais automaticamente a cada tarefa.
+- Para mudanças de alto impacto ou auditoria sistêmica explicitamente autorizada, utilize o bloco 16 em modo `AUDIT`, com escopo definido, quatro artefatos privados e testes ativos desabilitados. Não execute auditorias integrais automaticamente no setup ou a cada tarefa.
 
-Ciclo: **auditar → confirmar e corrigir com teste → revisor verificar**. Limite a três ciclos de segurança; escale pendências sem enfraquecer critérios. Pode compartilhar revisor e pacote com a revisão de qualidade quando ambas as coberturas forem registradas separadamente.
+Ciclo: **auditar → confirmar e corrigir com teste → revisor verificar**. Limite a três ciclos de segurança; escale pendências ao responsável sem enfraquecer critérios. Demais pendências precisam de disposição explícita, sem ocultação. Pode compartilhar revisor e pacote com a revisão de qualidade quando ambas as coberturas forem registradas separadamente.
 
-Deduplicate achados por causa, separe severidade, confiança e prioridade, confirme falsos positivos com evidências e preserve relatórios privados, sanitizados e fora do repositório. Não chame autorrevisão de revisão independente.
+Deduplique achados por causa, separe severidade, confiança e prioridade, confirme falsos positivos com evidências e preserve relatórios privados, sanitizados e fora do repositório; somente um resumo sanitizado vai para o plano ou PR. Não chame autorrevisão de revisão independente.
 
 Não execute testes ofensivos contra produção ou terceiros sem autorização específica.
 
@@ -198,11 +198,11 @@ Reutilize análises válidas enquanto código, configuração, contexto, exposi�
 
 - [NIST Secure Software Development Framework (SSDF)](https://csrc.nist.gov/projects/ssdf) — segurança durante o ciclo de desenvolvimento.
 - [OWASP ASVS](https://owasp.org/projects/asvs/) — requisitos verificáveis de segurança de aplicações web.
-- [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/) — implementação dos controles.
+- [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/) — implementação dos controles. Selecione os guias por superfície (autenticação, recuperação, MFA, OAuth, autorização, sessões, GraphQL, APIs, upload, criptografia, logs etc.) antes de desenhar, implementar e revisar; use o [índice ASVS](https://cheatsheetseries.owasp.org/IndexASVS.html) para cobertura. Não copie a coleção para o contexto; registre os controles e testes aplicáveis.
 - [OWASP Threat Modeling](https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html) — identificação e tratamento de ameaças.
 - [OWASP API Security](https://owasp.org/www-project-api-security/) — segurança de APIs.
 - [OWASP MASVS](https://mas.owasp.org/) — aplicações móveis.
 - [OWASP GenAI Security](https://genai.owasp.org/) — segurança de IA e agentes.
-- [Supply Chain Security](https://raw.githubusercontent.com/RaulSCoelho/RaulSCoelho/main/docs/supply-chain-security.md) — segurança da cadeia de suprimentos.
+- [Supply Chain Security](supply-chain-security.md) — segurança da cadeia de suprimentos.
 
 Consulte os requisitos e referências aplicáveis à versão, plataforma e risco reais. Não declare segurança absoluta ou conformidade integral sem evidências suficientes.
