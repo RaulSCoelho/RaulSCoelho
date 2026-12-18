@@ -1,0 +1,4 @@
+interface:
+  display_name: "NetSuite Client Script"
+  short_description: "Padrões para Client Scripts NetSuite em SuiteScript 2.1 + TypeScript"
+  default_prompt: "Use $client-script para criar ou revisar este Client Script."

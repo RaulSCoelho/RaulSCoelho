@@ -1,0 +1,4 @@
+interface:
+  display_name: "NetSuite Mock"
+  short_description: "Mocks de tela dentro do header do NetSuite em HTML estático e PNG"
+  default_prompt: "Use $netsuite-mock para gerar o mock desta tela no NetSuite."

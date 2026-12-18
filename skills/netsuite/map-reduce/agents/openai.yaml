@@ -1,0 +1,4 @@
+interface:
+  display_name: "NetSuite Map/Reduce"
+  short_description: "Padrões para Map/Reduce NetSuite com filas, autoencadeamento e watchdog"
+  default_prompt: "Use $map-reduce para criar ou revisar este Map/Reduce."

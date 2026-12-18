@@ -1,0 +1,75 @@
+name: Validate skill discovery and install
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "skills/**"
+      - ".github/workflows/publish-skill.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-skill-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SKILLS: client-script custom-development map-reduce netsuite-mock restlet scopedoc unit-testing user-event
+
+jobs:
+  validate:
+    name: Validate skills.sh discovery and install
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # Telemetry stays enabled: DISABLE_TELEMETRY and DO_NOT_TRACK are unset for every skills call.
+      - name: Verify skill discovery
+        env:
+          CI: "true"
+        run: |
+          set -euo pipefail
+          out="$(env -u DISABLE_TELEMETRY -u DO_NOT_TRACK npx --yes skills@latest add RaulSCoelho/RaulSCoelho --list)"
+          echo "$out"
+          for skill in $SKILLS; do
+            grep -q "$skill" <<< "$out"
+          done
+
+      - name: Install skills non-interactively
+        env:
+          CI: "true"
+        run: |
+          set -euo pipefail
+          args=()
+          for skill in $SKILLS; do args+=(--skill "$skill"); done
+          env -u DISABLE_TELEMETRY -u DO_NOT_TRACK npx --yes skills@latest add RaulSCoelho/RaulSCoelho \
+            "${args[@]}" \
+            --global \
+            --yes \
+            --copy
+
+      - name: Verify installed files
+        run: |
+          set -euo pipefail
+          for skill in $SKILLS; do
+            found=0
+            for dir in "$HOME/.agents/skills/$skill" "$HOME/.claude/skills/$skill"; do
+              if [ -f "$dir/SKILL.md" ]; then
+                echo "Installed: $dir/SKILL.md"
+                found=$((found + 1))
+              fi
+            done
+            test "$found" -gt 0
+          done
+          # Discovery and install are validated here; skills.sh reindexing is not guaranteed immediately.

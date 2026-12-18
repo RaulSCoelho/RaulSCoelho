@@ -1,0 +1,4 @@
+interface:
+  display_name: "NetSuite RESTlet"
+  short_description: "Padrões para RESTlets NetSuite com resposta padronizada e HttpError"
+  default_prompt: "Use $restlet para criar ou revisar este RESTlet."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "NetSuite Custom Development"
+  short_description: "Estrutura, IDs e nomenclatura de customs NetSuite em SuiteScript 2.1 + TypeScript"
+  default_prompt: "Use $custom-development para criar ou revisar esta custom NetSuite."

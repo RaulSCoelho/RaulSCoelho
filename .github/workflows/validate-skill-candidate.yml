@@ -1,0 +1,53 @@
+name: Validate local skill candidate
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "skills/**"
+      - ".github/workflows/validate-skill-candidate.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Package and check the exact candidate in isolation
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/skills-package" "$RUNNER_TEMP/skills-install"
+          git archive HEAD skills | gzip > "$RUNNER_TEMP/skills-package/skills.tar.gz"
+          cd "$RUNNER_TEMP/skills-package"
+          sha256sum skills.tar.gz > skills.sha256
+          sha256sum -c skills.sha256
+          tar -xzf skills.tar.gz -C "$RUNNER_TEMP/skills-install" --strip-components=1
+          cd "$RUNNER_TEMP/skills-install"
+          for dir in */*/; do
+            dir="${dir%/}"
+            skill="${dir##*/}"
+            test -f "$dir/SKILL.md"
+            test -f "$dir/agents/openai.yaml"
+            # Frontmatter must open the file and declare a matching name and a description.
+            head -1 "$dir/SKILL.md" | grep -qx -- '---'
+            grep -qx "name: $skill" "$dir/SKILL.md"
+            grep -q '^description: .\+' "$dir/SKILL.md"
+            echo "OK: $dir"
+          done
+          # Skills are published anonymized: no real company or private remote may slip back in.
+          if grep -rniE '\bseven|by ?seven|7 ?apps|dev\.azure\.com' .; then
+            echo "Company-specific reference found" >&2
+            exit 1
+          fi
+      - name: Save validated skills
+        uses: actions/upload-artifact@v4
+        with:
+          name: validated-skills
+          path: ${{ runner.temp }}/skills-package
+          if-no-files-found: error

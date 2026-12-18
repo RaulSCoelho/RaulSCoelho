@@ -1,0 +1,4 @@
+interface:
+  display_name: "SuiteScript Unit Testing"
+  short_description: "Testes Jest de SuiteScript com os stubs N/* da Oracle"
+  default_prompt: "Use $unit-testing para escrever ou revisar estes testes de SuiteScript."

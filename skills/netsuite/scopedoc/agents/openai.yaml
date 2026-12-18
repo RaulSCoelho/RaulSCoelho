@@ -1,0 +1,4 @@
+interface:
+  display_name: "ScopeDoc"
+  short_description: "Documentos de escopo funcional sem ambiguidade para leitores não técnicos"
+  default_prompt: "Use $scopedoc para transformar este fluxo num documento de escopo."

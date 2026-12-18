@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>{{TITULO_DA_TELA}} - mock NetSuite</title>
+<!-- Template da skill netsuite-mock. Não mude o bloco do header (de .ns-strip até .ns-nav), exceto os marcadores entre chaves duplas. -->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1280px; background: #fff; color: #161513; font-family: 'Oracle Sans', 'Segoe UI', system-ui, sans-serif; }
+  svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  .ns-strip { height: 10px; background: repeating-linear-gradient(112deg, #D5B364 0 150px, #C7A55D 150px 230px, #E6C778 230px 330px, #D5B364 330px 420px, #CBAA60 420px 470px); }
+
+  .ns-top { display: flex; align-items: center; height: 56px; background: #F1EFED; padding-right: 24px; }
+  .ns-sandbox { display: flex; align-items: center; gap: 8px; width: 121px; height: 32px; padding-left: 26px; color: #fff; font-size: 15px; font-weight: 600;
+    background: linear-gradient(100deg, #967F47 0 70%, #A88E52 70% 100%); border-radius: 0 4px 4px 0; }
+  .ns-sandbox svg { width: 18px; height: 18px; }
+  .ns-oracle { margin-left: 31px; display: flex; flex-direction: column; width: 80px; line-height: 1; }
+  .ns-oracle b { font-size: 9.5px; letter-spacing: .16em; font-weight: 700; }
+  .ns-oracle span { font-size: 19px; font-weight: 400; letter-spacing: -.02em; margin-top: 1px; }
+  .ns-client { margin-left: 44px; display: flex; align-items: center; gap: 6px; height: 28px; color: #5B4B9A; font-size: 17px; }
+  .ns-client i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #5B4B9A; color: #fff; font: italic 700 13px Georgia, serif; }
+  .ns-client strong { font-weight: 700; }
+  .ns-search { flex: none; margin-left: 32px; display: flex; align-items: center; gap: 12px; width: 315px; height: 40px; padding: 0 12px; border: 1px solid #161513; border-radius: 5px; background: #fff; color: #6F6A64; font-size: 15px; }
+  .ns-search svg { color: #161513; }
+  .ns-actions { margin-left: auto; display: flex; align-items: center; font-size: 15px; }
+  .ns-sep { height: 32px; margin: 0 20px; border-left: 1px solid #CFCBC6; }
+  .ns-act { display: flex; align-items: center; gap: 8px; }
+  .ns-act + .ns-act { margin-left: 24px; }
+  .ns-user { display: flex; align-items: center; gap: 12px; margin-left: 24px; }
+  .ns-user div { display: flex; flex-direction: column; line-height: 1.25; white-space: nowrap; }
+  .ns-user b { font-weight: 600; }
+  .ns-user small { font-size: 12.5px; max-width: 210px; overflow: hidden; text-overflow: ellipsis; }
+
+  .ns-nav { display: flex; align-items: stretch; height: 43px; padding-left: 12px; background: #325C72; color: #F8F7FB; font-size: 15px; font-weight: 600; }
+  .ns-ico { display: grid; place-items: center; width: 48px; }
+  .ns-ico.is-active { background: #1A2F3F; }
+  .ns-tab { display: flex; align-items: center; padding: 0 12px; }
+
+  /* Área da tela: estilos do mock entram abaixo daqui. */
+  .page { padding: 24px; }
+  .page-title { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .page-title h1 { font-size: 20px; font-weight: 600; }
+  .page-title small { color: #6F6A64; font-size: 12px; }
+</style>
+</head>
+<body>
+  <header aria-label="Cabeçalho NetSuite (réplica)">
+    <div class="ns-strip"></div>
+
+    <div class="ns-top">
+      <div class="ns-sandbox">
+        <svg viewBox="0 0 24 24"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>
+        Sandbox
+      </div>
+      <div class="ns-oracle"><b>ORACLE</b><span>NetSuite</span></div>
+      <!-- Logo do cliente: troque por <img src="..." height="28" alt=""> quando houver logo real. -->
+      <div class="ns-client"><i>{{INICIAL}}</i><span><strong>{{CLIENTE_PARTE_1}}</strong>{{CLIENTE_PARTE_2}}</span></div>
+      <div class="ns-search">
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+        Pesquisar
+      </div>
+      <div class="ns-actions">
+        <svg viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M12 11v6M9 14h6"/></svg>
+        <span class="ns-sep"></span>
+        <span class="ns-act"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5h.01"/></svg>Ajuda</span>
+        <span class="ns-act"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Feedback</span>
+        <span class="ns-user">
+          <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.7.8 2.8 2.5 3 5.2"/></svg>
+          <div><b>{{USUARIO}}</b><small>{{CONTA}} - {{PAPEL}}</small></div>
+        </span>
+      </div>
+    </div>
+
+    <nav class="ns-nav">
+      <span class="ns-ico"><svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5"/><path d="M3.5 4v4.5H8M12 8v4.5l3 2"/></svg></span>
+      <span class="ns-ico"><svg viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></svg></span>
+      <span class="ns-ico is-active"><svg viewBox="0 0 24 24"><path d="M3.5 11 12 3.5l8.5 7.5V20.5h-17z"/></svg></span>
+      <span class="ns-tab">Atividades</span>
+      <span class="ns-tab">Transações</span>
+      <span class="ns-tab">Listas</span>
+      <span class="ns-tab">Relatórios</span>
+      <span class="ns-tab">Análise</span>
+      <span class="ns-tab">Documentos</span>
+      <span class="ns-tab">Configuração</span>
+      <span class="ns-tab">Personalização</span>
+      <span class="ns-ico"><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></span>
+    </nav>
+  </header>
+
+  <main class="page">
+    <div class="page-title">
+      <h1>{{TITULO_DA_TELA}}</h1>
+      <small>Prévia · dados fictícios</small>
+    </div>
+    <!-- {{CONTEUDO_DA_TELA}} -->
+  </main>
+</body>
+</html>

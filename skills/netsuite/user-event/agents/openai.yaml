@@ -1,0 +1,4 @@
+interface:
+  display_name: "NetSuite User Event"
+  short_description: "Padrões para User Events NetSuite: entry points, XEDIT, formulário e erros"
+  default_prompt: "Use $user-event para criar ou revisar este User Event."
