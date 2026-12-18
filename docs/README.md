@@ -16,6 +16,7 @@ Este README é o ponto de entrada e o contrato comum do kit. Leia-o primeiro e c
 | [ui-standards.md](ui-standards.md) | Componentes, telas, design system e identidade visual | Reutilização de componentes, organização de UI, acessibilidade e fundamentos visuais |
 | [product-quality-standards.md](product-quality-standards.md) | Performance, observabilidade, conversão, privacidade e conformidade comercial | Fonte das skills `project-performance`, `project-observability`, `project-conversion`, `project-privacy` e `project-commercial-compliance` |
 | [software-security.md](software-security.md) | Superfícies sensíveis, revisões de segurança, lançamentos e incidentes | Política de segurança de software; fonte da skill `project-security` |
+| [video-production.md](video-production.md) | Criar, editar, refazer ou revisar vídeo, motion graphic, Reel ou vídeo de lançamento | Papel e combinação das skills de vídeo, protocolo de produção, gates de qualidade e comandos |
 | [supply-chain-security.md](supply-chain-security.md) | Instalar, atualizar ou executar pela primeira vez dependências, ferramentas, skills, plugins, MCP servers ou instruções remotas | Admissão e proteção da cadeia de suprimentos |
 
 Os documentos de segurança são autossuficientes: podem ser usados diretamente por qualquer projeto, sem este índice.
