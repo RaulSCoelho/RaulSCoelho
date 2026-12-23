@@ -18,6 +18,7 @@ Este README é o ponto de entrada e o contrato comum do kit. Leia-o primeiro e c
 | [software-security.md](software-security.md) | Superfícies sensíveis, revisões de segurança, lançamentos e incidentes | Política de segurança de software; fonte da skill `project-security` |
 | [video-production.md](video-production.md) | Criar, editar, refazer ou revisar vídeo, motion graphic, Reel ou vídeo de lançamento | Papel e combinação das skills de vídeo, protocolo de produção, gates de qualidade e comandos |
 | [supply-chain-security.md](supply-chain-security.md) | Instalar, atualizar ou executar pela primeira vez dependências, ferramentas, skills, plugins, MCP servers ou instruções remotas | Admissão e proteção da cadeia de suprimentos |
+| [reference/gates/](reference/gates/README.md) | Criar ou mudar as travas de revisões ou de componentes | Código de referência das travas, para copiar e adaptar |
 
 Os documentos de segurança são autossuficientes: podem ser usados diretamente por qualquer projeto, sem este índice.
 
@@ -47,11 +48,13 @@ Use os caminhos equivalentes já existentes no projeto. Sem equivalente, use os 
 
 | Artefato | Caminho padrão | Conteúdo |
 |---|---|---|
-| Instruções carregadas automaticamente | `AGENTS.md`, `CLAUDE.md` ou equivalente do cliente | Regra de roteamento por `project-workflow`, precedência e comandos principais |
+| Instruções carregadas automaticamente | `AGENTS.md`, `CLAUDE.md` ou equivalente do cliente | Regras sem exceção, critérios de revisão, regra de roteamento por `project-workflow`, precedência, política de publicação, gatilhos pendentes e comandos principais |
 | Produto | `PRODUCT.md` | Público, finalidade, plataforma, registro visual/voz e restrições |
 | Design | `DESIGN.md` | Identidade visual, tokens, fundamentos visuais adotados e exceções |
 | Interação | `docs/design.md` | Interação, acessibilidade e processo de design; sem repetir o `DESIGN.md` |
 | Setup do projeto | `docs/setup.md` | Fontes e revisões fixadas, versões, comandos, evidências, limitações, restauração, matriz local de skills, resultados do harness, progresso e handoff do setup, procedimento de atualização e relatório final |
+| Preparação | `docs/onboarding.md` | Preparo de cada máquina nova, com o comando que confere cada item: runtime, firewall, contas, revisor cruzado, hooks, banco local |
+| Qualidade | `docs/quality.md` | Comandos e o que cada um prova, estratégia de testes, revisões obrigatórias, travas com seus limites, CI e cota |
 | Arquitetura | `docs/architecture.md` | Padrões adotados, equivalentes, pendentes e não aplicáveis; exceções; serviços adotados; contratos |
 | Segurança | `docs/security.md` | Lista local de superfícies sensíveis, modelo de ameaças, controles, riscos residuais e exceções |
 | Privacidade | `docs/privacy.md` | Mapa de dados, finalidades, bases legais, retenção, operadores e transferências |
@@ -63,10 +66,11 @@ Use os caminhos equivalentes já existentes no projeto. Sem equivalente, use os 
 
 ### Consumo por outros projetos
 
-Projetos em outros repositórios consomem estes documentos de duas formas:
+Projetos em outros repositórios consomem o kit de três formas:
 
 - **Referência fixada:** URL com commit SHA, por exemplo `https://raw.githubusercontent.com/RaulSCoelho/RaulSCoelho/<sha>/docs/vibe-coding-workflow.md`. Nunca use `main` em referência permanente.
 - **Cópia literal:** arquivo copiado sem alterações, com URL de origem e SHA registrados em `docs/setup.md`. Nunca edite a cópia; decisões do projeto vão para os artefatos do projeto.
+- **Código de referência** (`reference/`): ponto de partida copiado e adaptado. Depois da cópia, o código é do projeto. Registre em `docs/setup.md` a URL e o SHA de onde partiu; uma versão nova do kit não obriga a atualizar.
 
 Skills locais contêm gatilhos, referência às seções de origem e apontadores para as decisões do projeto, registradas nos documentos donos. Atualize a revisão fixada deliberadamente, conforme a seção de manutenção do [bootstrap](vibe-coding-bootstrap.md#9-manutenção-e-fontes-canônicas), e teste o harness novamente quando as regras de que ele depende mudarem.
 

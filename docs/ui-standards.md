@@ -6,6 +6,7 @@ Fundação preferencial de interface quando o projeto ainda não possuir decisõ
 
 - Nunca recrie do zero um componente que possa ser implementado corretamente com a biblioteca adotada ou o catálogo interno, integralmente ou por composição. Customização visual, por si só, não justifica reimplementar comportamento, acessibilidade ou estruturas já resolvidas.
 - Não copie componentes compartilhados para dentro de apps para pequenas adaptações; use composição, variantes ou extensões.
+- Componente nasce no package de UI, e o app não decide aparência ([Onde nasce um componente](#onde-nasce-um-componente)).
 - Acessibilidade não é opcional: meta padrão **WCAG 2.2 nível AA**, salvo meta diferente aprovada pelo projeto.
 - Legibilidade, acessibilidade e a grade de 4px/8px prevalecem sobre qualquer proporção matemática dos fundamentos visuais.
 
@@ -47,13 +48,64 @@ Com shadcn/ui em monorepo, siga a [documentação oficial de monorepo](https://u
 
 Em projetos com um único app, preserve a mesma separação conceitual dentro do projeto, sem criar monorepo ou package artificial. Em monorepos com plataformas ou runtimes incompatíveis, compartilhe apenas o tecnicamente adequado, como contratos, tokens e convenções.
 
+### Onde nasce um componente
+
+Todo componente nasce no package de UI (com um só app, na pasta equivalente), não no app para ser movido depois. No app fica o que depende de rota, API, sessão, permissão ou regra dele, e só essa parte: a genérica sobe, e o app a liga aos seus dados.
+
+- **Texto chega por prop**, já traduzido. Precisar de tradução não prende um componente ao app.
+- **O app só posiciona:** usa classes de layout (grid, espaçamento, posição, tamanho). Cor, fonte, borda, raio, sombra e animação são do package, como componente ou variante.
+- **Caixa, lista, estado vazio, aviso, carregamento e título também são componentes.** Procure na biblioteca antes de estilizar um `<div>`.
+- **Com biblioteca adotada, componente 100% próprio é exceção**, registrada com o motivo de a biblioteca não servir nem em partes.
+
+### Trava de componentes
+
+Estas regras se perdem quando dependem da memória do agente. Confira-as num teste do comando único ([Travas](vibe-coding-bootstrap.md#travas)), que recusa pelo menos:
+
+- componente do app sem nenhuma dependência própria do app;
+- componente do package sem base na fundação aprovada (biblioteca adotada ou primitives próprias), ou que não declara de quais componentes é feito;
+- caixa feita à mão fora dos primitives (canto arredondado com fundo, borda ou sombra);
+- classe de aparência, `style` ou CSS próprio num app, mesmo guardados em constante, objeto ou função;
+- elemento cru no app quando o package tem o componente (`<button>`, `<input>`, `<form>`);
+- o mesmo conjunto de três ou mais classes repetido no app;
+- exceção sem motivo ou de arquivo que não existe mais.
+
+Para React com Tailwind, parta do [código de referência](reference/gates/README.md).
+
+O que o teste não enxerga é critério da revisão: parte genérica dentro de um componente ligado à API e componente melhor disponível na biblioteca.
+
+## Formulários, diálogos e estados
+
+- **Envio antes da hidratação:** formulário com credencial, dado pessoal ou efeito no servidor usa `method="post"`, para nada disso ir parar na URL; busca pública pode usar GET. O que foi digitado antes de o JavaScript carregar não se perde: no envio, leia o formulário, não só o estado do componente.
+- **Validação:** mensagem traduzida no próprio campo, nunca o balão do navegador, com foco no primeiro inválido. Erro da API que pertence a um campo aparece nele. O botão só fica desabilitado durante o envio.
+- **Ação destrutiva** nunca é a que o Enter dispara ao enviar o formulário ou ao abrir o diálogo, só com o foco posto nela de propósito. Pede confirmação ou senha, com o foco inicial na saída segura.
+- **Diálogo:** rola por dentro em janela baixa, com a ação principal sempre alcançável, e não impede o uso do que extensões e gerenciadores de senha põem na página.
+- **Conteúdo mostrado uma só vez** (códigos de recuperação, chave) sai da tela apenas por uma ação explícita: clique fora, Esc e Voltar não o descartam. Ofereça copiar e baixar.
+- **Falha nunca é silenciosa:** toda operação mostra progresso e resultado, inclusive sem rede ou com a API fora do ar.
+
 ## Acessibilidade
 
 Use semântica nativa antes de ARIA, navegação completa por teclado com foco visível, nomes acessíveis, contraste mínimo, alvos de toque adequados, respeito a `prefers-reduced-motion` e funcionamento com zoom de texto de 200%. Prefira os componentes acessíveis da biblioteca adotada a reimplementações. Verifique com ferramentas automatizadas e inspeção manual de teclado e leitor de tela nos fluxos alterados; ferramentas automatizadas sozinhas não comprovam conformidade.
 
+## Matriz de verificação
+
+Tela nova ou redesenhada passa por todas as condições abaixo, no navegador real. Numa mudança menor, confira as que ela pode afetar. As que cabem em teste entram na suíte permanente.
+
+| Condição | O que conferir |
+|---|---|
+| 320 px de largura | Nada cortado, sem rolagem horizontal |
+| Janela baixa (celular deitado, teclado aberto) | Diálogo rola e a ação principal continua alcançável |
+| Texto a 200% e o idioma de textos mais longos | Nada sobreposto nem truncado sem intenção |
+| Temas claro e escuro | Contraste medido |
+| `forced-colors` e `prefers-reduced-motion` | Contornos, foco e estados continuam visíveis; sem animação essencial |
+| Só teclado | Ordem, foco visível e não coberto, o que o Enter dispara em cada campo |
+| Barra de rolagem que ocupa espaço (Windows) | Layout não salta quando um diálogo abre |
+| Rede lenta, falha da API e envio antes da hidratação | Estados e mensagens da seção anterior |
+| Chromium, Firefox e WebKit | Mesmo comportamento. WebKit não é o Safari: teclado, preenchimento automático e chaves de acesso da Apple pedem um aparelho real |
+| Ícones e favicon em 16, 20 e 32 px | Nítidos no tamanho real |
+
 ## Fundamentos visuais
 
-Implemente os fundamentos como tokens, variantes e estilos base do design system, não como valores avulsos por tela. Registre em `DESIGN.md` os fundamentos adotados, as exceções e os tokens resultantes.
+Implemente os fundamentos como tokens, variantes e estilos base do design system, não como valores avulsos por tela. Registre em `DESIGN.md` os fundamentos adotados, as exceções e os tokens resultantes. Fundamento que nenhum token, componente ou verificação aplica não está adotado: implemente-o ou registre-o como pendente.
 
 ### Proporção áurea e hierarquia
 

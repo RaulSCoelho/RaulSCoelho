@@ -45,22 +45,22 @@ Alterações de contratos consideram todos os consumidores, compatibilidade, imp
 
 ## Internacionalização e localização
 
-Avalie durante a definição do produto se internacionalização (i18n) e localização (l10n) fazem sentido para o público, mercados, funcionalidades e expansão prevista. Quando aplicáveis, estabeleça a estratégia desde a fundação, evitando substituir textos e convenções espalhados posteriormente.
+Avalie durante a definição do produto se internacionalização (i18n) e localização (l10n) fazem sentido para o público, mercados, funcionalidades e expansão prevista. Quando aplicáveis, estabeleça a estratégia desde a fundação, evitando substituir textos e convenções espalhados posteriormente. Confirme com o responsável, antes da primeira tela, os idiomas, o idioma padrão e o que é traduzido: telas, e-mails, erros e metadados.
 
 Em monorepos, centralize a infraestrutura compartilhada em um package dedicado, preferencialmente `packages/i18n`, ou estrutura equivalente. Compartilhe:
 
 - Idiomas e locales suportados.
 - Idioma padrão, fallback e resolução de locale.
 - Convenções de chaves, namespaces e organização de mensagens.
-- Traduções e terminologia compartilhadas.
+- Traduções e terminologia que dois ou mais apps já usam. Com um só consumidor, o texto fica com ele.
 - Pluralização, interpolação e formatação de datas, números e moedas.
 - Tipagem, validação e detecção de traduções ausentes, quando suportadas.
 
-Cada domínio ou app mantém as mensagens específicas sob sua responsabilidade, integradas à estratégia central, sem configurações concorrentes ou traduções duplicadas.
+Cada domínio ou app mantém as mensagens específicas sob sua responsabilidade, integradas à estratégia central, sem configurações concorrentes ou traduções duplicadas. O package central é infraestrutura, não depósito de textos.
 
-Com i18n adotada, evite textos de interface diretamente nos componentes. Não confunda idioma com país, moeda ou fuso horário; mantenha essas decisões independentes quando necessário. Contratos e regras de negócio não dependem de mensagens traduzidas: use códigos e identificadores estáveis para erros e estados, traduzindo a apresentação na camada responsável.
+Com i18n adotada, evite textos de interface diretamente nos componentes. Identificadores técnicos (código, rotas, tabelas, variáveis) ficam num idioma só, em inglês por padrão. Não confunda idioma com país, moeda ou fuso horário; mantenha essas decisões independentes quando necessário. Contratos e regras de negócio não dependem de mensagens traduzidas: use códigos e identificadores estáveis para erros e estados, traduzindo a apresentação na camada responsável.
 
-Valide fallback, pluralização, interpolação, textos longos, formatação regional e comportamento em todos os idiomas suportados. Não introduza idiomas, bibliotecas ou infraestrutura de tradução sem necessidade real.
+Valide fallback, pluralização, interpolação, textos longos, formatação regional e comportamento em todos os idiomas suportados, com um teste que reprova chave, argumento ou marcação ausente em algum deles. Não introduza idiomas, bibliotecas ou infraestrutura de tradução sem necessidade real.
 
 ## Paginação obrigatória no servidor
 
@@ -118,6 +118,13 @@ Para coleções muito grandes, feeds de alta frequência, navegação sequencial
 
 Teste o contrato e sua aplicação nos endpoints: primeira e última página, coleção vazia, filtros, limites, ordenação, autorização, registros com valores de ordenação iguais e páginas inexistentes.
 
+## Robustez do servidor
+
+- **Uma requisição não derruba o processo.** Teste a aplicação montada como em produção com cabeçalho, método e corpo inválidos e com o banco fora do ar: a resposta é um erro sem detalhes internos, e o processo continua vivo. Inclua as rotas que uma biblioteca atende fora do tratamento de erros do framework.
+- **Conexão com o banco:** pool limitado, prazo de conexão e de consulta, tratamento de erro de conexão ociosa e encerramento no desligamento, desde a primeira tarefa que usa o banco.
+- **Verificação de saúde** do processo não depende do banco; a de prontidão, quando existir, é outra.
+- **Cabeçalhos, limites e proxies** se testam na resposta da aplicação real. O harness de teste do framework pode registrar plugins em outra ordem e esconder a falta deles.
+
 ## Tecnologias e serviços preferenciais
 
 Quando houver necessidade real e o projeto não possuir solução definida, considere como primeira opção:
@@ -146,5 +153,8 @@ Requisitos específicos (complementam a [seção 5 de Software Security](softwar
 - **Cloudflare Tunnel:** somente com necessidade arquitetural real. Restrinja serviços expostos, proteja origens e interfaces administrativas e aplique autenticação e autorização. Não use túneis para contornar limitações de segurança ou permissões.
 - **Vercel e Cloudflare Workers:** confirme elegibilidade comercial e técnica antes de recomendar ou configurar. Vercel Hobby destina-se a uso pessoal e não comercial, conforme termos vigentes. Para projetos inelegíveis ou incompatíveis, avalie Cloudflare Workers primeiro, sem presumir equivalência de runtimes, frameworks, APIs, processamento, conexões, armazenamento ou limites. Se nenhuma opção atender, proponha a mais apropriada.
 - **GitHub Actions:** permissões mínimas, segredos protegidos, código não confiável tratado como tal, checks obrigatórios conforme a política do repositório e sem execuções redundantes. Separe validação de publicação; configure deploy somente quando autorizado. Fixe actions de terceiros conforme [Supply Chain Security](supply-chain-security.md).
+  - **O que roda:** o comando único, a busca de segredos em todo o histórico (o checkout padrão traz só o último commit; peça o histórico completo), a auditoria de dependências e os testes no navegador.
+  - **Antes de desenhar o workflow:** confira a cota de minutos do plano e se ele aplica proteção de branch. Se não aplicar, registre que a CI avisa e não impede. Estime o consumo mensal, com a premissa declarada, e corrija com o tempo medido da primeira execução e de cada mudança de configuração.
+  - **Economia sem perder cobertura:** com cota curta, rode um navegador na CI e os demais num comando local, obrigatório ao mudar telas. Em mudança só de documentação, rode só a busca de segredos. Não repita no merge o que o PR já aprovou com os mesmos arquivos. Com check obrigatório, dispense etapas dentro do job em vez de filtrar o workflow por caminho, porque um check filtrado fica pendente e trava o merge. Cancele a execução antiga do PR e limite o tempo de cada job.
 - **Better Auth:** use os mecanismos oficiais compatíveis com os requisitos, sem reimplementar autenticação, sessões, recuperação de acesso ou MFA sem necessidade comprovada. Configure e valide os controles da [seção 3.2 de Software Security](software-security.md#32-autenticação-sessões-e-recuperação); adotar a biblioteca não comprova segurança.
 - **Resend e React Email:** centralize templates e convenções de envio quando houver múltiplos consumidores. Separe renderização de templates do serviço de envio; valide conteúdo, destinatários, entregabilidade, autenticação de domínio, falhas, retries e idempotência. Segredos e envio ficam exclusivamente nas fronteiras confiáveis.
